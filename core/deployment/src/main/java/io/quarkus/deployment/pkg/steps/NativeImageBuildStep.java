@@ -294,13 +294,13 @@ public class NativeImageBuildStep {
                     .setNativeImageAgentConfigDirectory(nativeImageAgentConfigDirectoryBuildItem)
                     .build();
 
-            List<String> nativeImageArgs = commandAndExecutable.args;
+            List<String> nativeImageArgs = buildRunner.withDefaultMarch(commandAndExecutable.args, graalVMVersion);
 
             if (nativeConfig.pgo().enabled()) {
                 Path pgoArgsFile = outputTargetBuildItem.getOutputDirectory().resolve("native-image-pgo-args.txt");
                 Path pgoOutputDirFile = outputTargetBuildItem.getOutputDirectory().resolve("native-image-pgo-outputdir.txt");
                 try {
-                    Files.write(pgoArgsFile, commandAndExecutable.getArgs());
+                    Files.write(pgoArgsFile, nativeImageArgs);
                     Files.writeString(pgoOutputDirFile, outputDir.toAbsolutePath().toString());
                 } catch (IOException e) {
                     throw new UncheckedIOException("Unable to save PGO args file", e);

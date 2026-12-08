@@ -199,7 +199,10 @@ public interface NativeConfig {
     Optional<Boolean> pie();
 
     /**
-     * Generate instructions for a specific machine type. Defaults to {@code x86-64-v3} on AMD64 and {@code armv8-a} on AArch64.
+     * Generate instructions for a specific machine type.
+     * For GraalVM or Mandrel 25.0 builds run by Quarkus, defaults to {@code haswell} on AMD64 and {@code armv8.1-a+aes}
+     * on AArch64 if the builder CPU supports the target, or {@code compatibility} otherwise.
+     * For other Native Image versions, the builder chooses its own default.
      * Use {@code compatibility} for best compatibility, or {@code native} for best performance if a native executable is
      * deployed on the same machine or on a machine with the same CPU features.
      * A list of all available machine types is available by executing {@code native-image -march=list}

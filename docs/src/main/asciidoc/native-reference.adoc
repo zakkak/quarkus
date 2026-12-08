@@ -3065,6 +3065,11 @@ The proper solution is to increase the entropy available for the system. That is
 
 === Work around missing CPU features
 
+For Quarkus-managed native builds with GraalVM or Mandrel 25.0, Quarkus checks the CPU features visible to the local or containerized Native Image builder.
+Unless a target was explicitly requested, Quarkus selects `haswell` on AMD64 or `armv8.1-a+aes` on AArch64 to enable hardware AES-GCM, falling back to `compatibility` if the builder CPU lacks any required features.
+This check does not cover the CPU that will run the executable. Use `quarkus.native.march=compatibility` when deploying to CPUs that may not support the selected target.
+When invoking `native-image @native-image.args` directly from a source-only build, Native Image selects its own default unless you pass `-march` explicitly.
+
 When building on recent machines and running your native executable on older machines, you may see the following failure when starting the application:
 
 [source]

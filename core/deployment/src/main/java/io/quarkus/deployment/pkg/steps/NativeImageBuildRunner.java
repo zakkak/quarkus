@@ -5,9 +5,11 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.SystemUtils;
 import org.jboss.logging.Logger;
@@ -35,6 +37,29 @@ public abstract class NativeImageBuildRunner {
             }
         }
         return graalVMVersion;
+    }
+
+    List<String> withDefaultMarch(List<String> args, GraalVM.Version version) {
+        if (!NativeImageMarch.shouldProbe(version, args)) {
+            return args;
+        }
+        // Use the same executable or container (including runtime options) as the version check.
+        final String[] command = getGraalVMVersionCommand(List.of("-march=list"));
+        try {
+            var march = ProcessBuilder.newBuilder(command[0])
+                    .arguments(Arrays.copyOfRange(command, 1, command.length))
+                    .output().processWith(br -> NativeImageMarch.select(br.lines().collect(Collectors.joining("\n"))))
+                    .run();
+            if (march.isPresent()) {
+                List<String> effectiveArgs = new ArrayList<>(args.size() + 1);
+                effectiveArgs.add("-march=" + march.get());
+                effectiveArgs.addAll(args);
+                return effectiveArgs;
+            }
+        } catch (Exception e) {
+            log.debug("Could not probe Native Image CPU features; using the builder's default target", e);
+        }
+        return args;
     }
 
     public abstract boolean isContainer();
